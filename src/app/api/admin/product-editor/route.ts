@@ -54,15 +54,17 @@ export async function PUT(req:NextRequest){
   if(mode!=="create"&&mode!=="edit")return bad("INVALID_MODE");
   const hasStockPermission=await adminCan(actor,"warehouse");
   const result=await transaction(async c=>{
-   const old=await c.query<{stock:number}>("SELECT stock FROM products WHERE slug=$1 AND deleted_at IS NULL FOR UPDATE",[data.slug]);
-   if(mode==="create"&&old.rowCount)return "ALREADY_EXISTS";
-   if(mode==="edit"&&!old.rowCount)return "NOT_FOUND";
+   const old=await c.query<{stock:number;deleted_at:Date|null}>("SELECT stock,deleted_at FROM products WHERE slug=$1 FOR UPDATE",[data.slug]);
+   if(mode==="create"&&old.rowCount)return old.rows[0].deleted_at?"ARCHIVED_SLUG":"ALREADY_EXISTS";
+   if(mode==="edit"&&(!old.rowCount||old.rows[0].deleted_at))return "NOT_FOUND";
    if(!hasStockPermission && old.rows[0] && old.rows[0].stock!==data.stock)return "INVENTORY_PERMISSION_REQUIRED";
    if(!hasStockPermission && mode==="create"&&data.stock!==0)return "INVENTORY_PERMISSION_REQUIRED";
    const name=data.name.trim();const image=data.images[0].src;
-   if(mode==="create")await c.query(`INSERT INTO products(slug,name,category,brand,description,image,price_toman,stock,active,specs)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb)`,[data.slug,name,data.category,data.brand,data.description,image,data.priceToman,data.stock,data.active,JSON.stringify(data.specs)]);
-   else await c.query(`UPDATE products SET name=$2,category=$3,brand=$4,description=$5,image=$6,price_toman=$7,stock=$8,active=$9,specs=$10::jsonb,updated_at=now() WHERE slug=$1`,[data.slug,name,data.category,data.brand,data.description,image,data.priceToman,data.stock,data.active,JSON.stringify(data.specs)]);
+   if(mode==="create"){
+    const inserted=await c.query(`INSERT INTO products(slug,name,category,brand,description,image,price_toman,stock,active,specs)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb) ON CONFLICT(slug) DO NOTHING RETURNING slug`,[data.slug,name,data.category,data.brand,data.description,image,data.priceToman,data.stock,data.active,JSON.stringify(data.specs)]);
+    if(!inserted.rowCount)return "ALREADY_EXISTS";
+   }else await c.query(`UPDATE products SET name=$2,category=$3,brand=$4,description=$5,image=$6,price_toman=$7,stock=$8,active=$9,specs=$10::jsonb,updated_at=now() WHERE slug=$1`,[data.slug,name,data.category,data.brand,data.description,image,data.priceToman,data.stock,data.active,JSON.stringify(data.specs)]);
    await c.query("DELETE FROM product_images WHERE product_slug=$1",[data.slug]);
    for(let i=0;i<data.images.length;i++)await c.query("INSERT INTO product_images(product_slug,src,alt,sort_order) VALUES($1,$2,$3,$4)",[data.slug,data.images[i].src,data.images[i].alt,i]);
    const before=old.rows[0]?.stock??0;

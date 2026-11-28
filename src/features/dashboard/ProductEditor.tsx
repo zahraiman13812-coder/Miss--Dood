@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useState,type FormEvent} from "react";
+import {useCallback,useEffect,useRef,useState,type FormEvent} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {ArrowRight,Plus,Trash2,ImagePlus,Save,ArrowUp,ArrowDown} from "lucide-react";
@@ -12,10 +12,11 @@ const formatPrice=(n:number|null)=>n===null?"":n.toLocaleString("en-US");
 const parsePrice=(s:string):number|null=>{const digits=s.replace(/[,،\s]/g,"");return digits===""?null:Number(digits)};
 const btn="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#987447] px-4 py-2 text-sm text-[#f2d398] disabled:opacity-40";
 const panel="space-y-4 rounded-2xl border border-[#655034] bg-[#18120f] p-4 sm:p-6";
-const getMessage=(code:string)=>({INVALID_PRODUCT:"یکی از اطلاعات محصول نامعتبر است؛ تصویر اصلی، نام، دسته و مشخصات را بررسی کنید.",ALREADY_EXISTS:"شناسه این محصول قبلاً ثبت شده است.",INVENTORY_PERMISSION_REQUIRED:"برای تغییر موجودی اجازه دسترسی انبار لازم است.",FORBIDDEN:"برای ویرایش محصول مجوز کافی ندارید.",NOT_FOUND:"محصول پیدا نشد."} as Record<string,string>)[code]??code;
+const getMessage=(code:string)=>({INVALID_PRODUCT:"یکی از اطلاعات محصول نامعتبر است؛ تصویر اصلی، نام، دسته و مشخصات را بررسی کنید.",ALREADY_EXISTS:"شناسه این محصول قبلاً ثبت شده است؛ محصول موجود را ویرایش کنید یا شناسه دیگری انتخاب کنید.",ARCHIVED_SLUG:"این شناسه متعلق به محصول آرشیوشده است. برای حفظ سوابق، شناسه دیگری انتخاب کنید.",INVENTORY_PERMISSION_REQUIRED:"برای تغییر موجودی اجازه دسترسی انبار لازم است.",FORBIDDEN:"برای ویرایش محصول مجوز کافی ندارید.",NOT_FOUND:"محصول پیدا نشد."} as Record<string,string>)[code]??code;
 
 export default function ProductEditor({mode,slug}:{mode:"create"|"edit";slug?:string}){
  const router=useRouter();
+ const saving=useRef(false);
  const [value,setValue]=useState<Product>({...empty});
  const [deleting,setDeleting]=useState(false);
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(mode==="edit"),[message,setMessage]=useState(""),[scope,setScope]=useState("loading");
@@ -45,7 +46,7 @@ export default function ProductEditor({mode,slug}:{mode:"create"|"edit";slug?:st
   }
   setValue(v=>({...v,images:[...v.images,...uploaded]}));setMessage("عکس‌ها اضافه شدند؛ برای ثبت نهایی دکمه ذخیره محصول را بزنید.");
  }catch(e){setMessage(e instanceof Error?e.message:"خطا در آپلود")}finally{setBusy(false)}}
- async function save(event:FormEvent){event.preventDefault();setBusy(true);setMessage("");try{
+ async function save(event:FormEvent){event.preventDefault();if(saving.current||busy||deleting||loading)return;saving.current=true;setBusy(true);setMessage("");try{
   if(value.priceToman!==null&&(!Number.isSafeInteger(value.priceToman)||value.priceToman<0))throw Error("قیمت محصول معتبر نیست.");
   if(!value.images.length)throw Error("ابتدا حداقل یک عکس برای محصول اضافه کنید.");
   if(new Set(value.images.map(i=>i.src)).size!==value.images.length)throw Error("عکس تکراری در گالری وجود دارد.");
@@ -54,7 +55,7 @@ export default function ProductEditor({mode,slug}:{mode:"create"|"edit";slug?:st
   const result=await response.json();if(!response.ok)throw Error(getMessage(result.error??"ذخیره ناموفق بود"));
   setMessage("محصول، تصاویر و مشخصات فنی با موفقیت ذخیره شدند.");
   if(mode==="create")router.replace(`/admin/products/${value.slug}`);
- }catch(e){setMessage(e instanceof Error?e.message:"خطا در ذخیره")}finally{setBusy(false)}}
+ }catch(e){setMessage(e instanceof Error?e.message:"خطا در ذخیره")}finally{saving.current=false;setBusy(false)}}
  async function deleteProduct(){
   if(mode!=="edit"||!slug||busy||deleting)return;
   if(!window.confirm(`آیا می‌خواهید «${value.name}» از فروشگاه حذف شود؟\nاین عملیات محصول را از فروشگاه و فهرست عادی مدیریت مخفی می‌کند؛ سوابق سفارش‌ها حفظ می‌شوند.`))return;
