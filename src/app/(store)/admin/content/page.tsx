@@ -5,17 +5,20 @@ import { Save,Plus,Trash2,ArrowRight,Image as ImageIcon, UploadCloud, ExternalLi
 
 type Banner={src:string;alt:string;href:string;active:boolean};
 type Category={slug:string;label:string;image?:string;brands:{slug:string;label:string;image?:string}[]};
-type Cms={contact:{address:string;phones:string[];description:string;mapLinks?:{google:string;balad:string;neshan:string}};branding:{logo:string};decor:{items:{id:string;name:string;image:string}[]};about:{heading:string;paragraphs:string[]};guide:{intro:string;questions:{question:string;answer:string}[]};banners:Banner[];catalog:{categories:Category[]}};
+type Cms={latest:{title:string;mode:"auto"|"manual";slugs:string[]};contact:{address:string;phones:string[];description:string;mapLinks?:{google:string;balad:string;neshan:string}};branding:{logo:string};decor:{items:{id:string;name:string;image:string}[]};about:{heading:string;paragraphs:string[]};guide:{intro:string;questions:{question:string;answer:string}[]};banners:Banner[];catalog:{categories:Category[]}};
 type Key=keyof Cms;
-const tabs:{key:Key;label:string}[]=[{key:"contact",label:"تماس با ما"},{key:"about",label:"درباره ما"},{key:"guide",label:"راهنمای خرید"},{key:"banners",label:"بنرهای اصلی"},{key:"catalog",label:"دسته‌بندی و برندها"},{key:"branding",label:"لوگوی سایت"},{key:"decor",label:"کاتالوگ تزئینی"}];
+const tabs:{key:Key;label:string}[]=[{key:"contact",label:"تماس با ما"},{key:"about",label:"درباره ما"},{key:"guide",label:"راهنمای خرید"},{key:"latest",label:"تازه‌های میس دود"},{key:"catalog",label:"دسته‌بندی و برندها"},{key:"branding",label:"لوگوی سایت"},{key:"decor",label:"کاتالوگ تزئینی"}];
 const input="min-h-11 w-full rounded-xl border border-[#765b36] bg-[#0e0a09] p-3 text-[#f5e3c3] outline-none focus:border-[#e8c27a]";
 const btn="inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl border border-[#8c633c] bg-[#2a1716] px-4 text-sm font-bold text-[#f5ce90] hover:bg-[#54232b]";
 const emptyBanner=():Banner=>({src:"/images/hero/miss-dood-1.webp",alt:"بنر جدید",href:"/shop",active:true});
 const emptyCat=():Category=>({slug:`category-${Date.now().toString(36)}`,label:"",image:"",brands:[]});
 export default function ContentAdmin(){
+ const [choices,setChoices]=useState<{slug:string;name:string}[]>([]);
+ const [choice,setChoice]=useState("");
  const [data,setData]=useState<Cms|null>(null);const [active,setActive]=useState<Key>("contact");
  const [uploadBusy,setUploadBusy]=useState(false);const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);const [savedDraft,setSavedDraft]=useState<Partial<Cms>|null>(null);const [uploading,setUploading]=useState<number|null>(null);
- useEffect(()=>{fetch("/api/admin/content",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("دسترسی به اطلاعات ممکن نیست");return r.json()}).then(v=>{setData(v);try{const found:Partial<Cms>={};for(const key of ["contact","about","guide","banners","catalog","branding","decor"] as Key[]){const raw=sessionStorage.getItem(`md-cms-autosave-v2:${key}`);if(raw)(found as Record<string,unknown>)[key]=JSON.parse(raw)}if(Object.keys(found).length)setSavedDraft(found)}catch{}}).catch(e=>setMessage(e.message));},[]);
+ useEffect(()=>{fetch("/api/admin/content",{cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("دسترسی به اطلاعات ممکن نیست");return r.json()}).then(v=>{setData(v);try{const found:Partial<Cms>={};for(const key of ["contact","about","guide","banners","catalog","branding","decor","latest"] as Key[]){const raw=sessionStorage.getItem(`md-cms-autosave-v2:${key}`);if(raw)(found as Record<string,unknown>)[key]=JSON.parse(raw)}if(Object.keys(found).length)setSavedDraft(found)}catch{}}).catch(e=>setMessage(e.message));},[]);
+ useEffect(()=>{if(active!=="latest")return;const controller=new AbortController();fetch("/api/catalog",{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(v=>setChoices(v.products)).catch(()=>{});return ()=>controller.abort();},[active]);
  function update<K extends Key>(key:K,value:Cms[K]){setData(prev=>{if(!prev)return prev;const next={...prev,[key]:value};try{sessionStorage.setItem(`md-cms-autosave-v2:${key}`,JSON.stringify(value))}catch{}return next})}
  async function save(){if(!data)return;
   if(active==="catalog"){
@@ -37,6 +40,12 @@ export default function ContentAdmin(){
  <div className="mb-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">{tabs.map(t=><button key={t.key} onClick={()=>{setActive(t.key);setMessage("")}} className={`${btn} ${active===t.key?"border-[#e5be75] bg-[#623139]":""}`}>{t.label}</button>)}</div>
  {!data?<p className="rounded-2xl border border-[#684932] p-8">در حال دریافت اطلاعات... {message}</p>:
  <section className="space-y-5 rounded-[24px] border border-[#795934] bg-[#15100d] p-3 sm:p-5 lg:p-8">
+ {active==="latest"&&<>
+ <label>عنوان بخش<input className={input} value={data.latest.title} onChange={e=>update("latest",{...data.latest,title:e.target.value})}/></label>
+ <label>حالت نمایش<select className={input} value={data.latest.mode} onChange={e=>update("latest",{...data.latest,mode:e.target.value as "auto"|"manual"})}><option value="auto">خودکار</option><option value="manual">انتخاب دستی</option></select></label>
+ {data.latest.mode==="manual"&&<><select className={input} value={choice} onChange={e=>setChoice(e.target.value)}><option value="">انتخاب محصول</option>{choices.filter(p=>!data.latest.slugs.includes(p.slug)).map(p=><option key={p.slug} value={p.slug}>{p.name}</option>)}</select><button className={btn} disabled={!choice||data.latest.slugs.length>=24||data.latest.slugs.includes(choice)} onClick={()=>{update("latest",{...data.latest,slugs:[...data.latest.slugs,choice]});setChoice("")}}>افزودن</button>
+ {data.latest.slugs.map((slug,i)=><div key={slug} className="flex flex-wrap items-center gap-2"><span>{choices.find(p=>p.slug===slug)?.name??slug}</span><button className={btn} disabled={i===0} onClick={()=>{const slugs=[...data.latest.slugs];[slugs[i-1],slugs[i]]=[slugs[i],slugs[i-1]];update("latest",{...data.latest,slugs})}}>بالا</button><button className={btn} onClick={()=>update("latest",{...data.latest,slugs:data.latest.slugs.filter(s=>s!==slug)})}>حذف</button></div>)}</>}
+ </>}
  {active==="contact"&&<>
  <label className="block space-y-2">نشانی فروشگاه<textarea className={input} rows={3} value={data.contact.address} onChange={e=>update("contact",{...data.contact,address:e.target.value})}/></label>
  <label className="block space-y-2">شماره‌های تماس (هر شماره در یک خط)<textarea className={input} rows={3} value={data.contact.phones.join("\n")} onChange={e=>update("contact",{...data.contact,phones:e.target.value.split("\n").map(x=>x.trim()).filter(Boolean)})}/></label>

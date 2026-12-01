@@ -4,7 +4,7 @@ import DecorDeck from "@/features/decor/DecorDeck";
 import LatestProducts from "@/components/home/LatestProducts";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import BrandStrip from "@/components/home/BrandStrip";
-import HeroSlider from "@/components/home/HeroSlider";
+import {SITE_ORIGIN} from "@/lib/seo";
 import HomeIntro from "@/components/home/HomeIntro";
 
 export const dynamic="force-dynamic";
@@ -20,12 +20,12 @@ const websiteSchema = {
   "@type": "WebSite",
   name: "MISS DOOD",
   alternateName: "میس دود",
-  url: "https://missdoodproject.vercel.app/",
+  url: SITE_ORIGIN + "/",
   inLanguage: "fa-IR",
 };
 
 export default async function Home() {
- const {banners,catalog}=await getCms();
+ const {catalog,latest,decor}=await getCms();
  const brandList = Array.from(
    new Map(catalog.categories.flatMap(category =>
      category.brands.map(brand => [brand.slug, {slug: brand.slug, name: brand.label, image: brand.image}] as const)
@@ -33,11 +33,10 @@ export default async function Home() {
  );
   return <main aria-label="صفحه اصلی" className="w-full min-w-0 overflow-x-clip">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema).replace(/</g, "\\u003c") }} />
-    <HeroSlider banners={banners}/>
     <HomeIntro/>
     <CategoryGrid categories={catalog.categories}/>
-    <LatestProducts/>
+    <LatestProducts settings={latest}/>
     <BrandStrip brandList={brandList}/>
-    <DecorDeck/>
+    <DecorDeck items={decor.items}/>
   </main>;
 }

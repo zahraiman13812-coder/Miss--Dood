@@ -1,5 +1,5 @@
-// Check the actual Gmail-based OTP configuration without logging secrets.
-const required = ["DATABASE_URL", "AUTH_OTP_SECRET", "GMAIL_USER", "GMAIL_APP_PASSWORD"];
+// Check the actual Resend OTP configuration without logging secrets.
+const required = ["DATABASE_URL", "AUTH_OTP_SECRET", "RESEND_API_KEY", "EMAIL_FROM"];
 let errors = 0;
 for (const key of required) {
   if (!process.env[key]?.trim()) {
@@ -20,17 +20,12 @@ if (process.env.DATABASE_URL) {
     errors++;
   }
 }
-if (process.env.GMAIL_USER && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.GMAIL_USER.trim())) {
-  console.error("GMAIL_USER must be an email address");
-  errors++;
+if (process.env.EMAIL_FROM && !/^(?:[^<>\r\n]+\s+<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>|[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+)$/.test(process.env.EMAIL_FROM.trim())) {
+  console.error("EMAIL_FROM must contain a valid sender address"); errors++;
 }
-if (process.env.GAMIL_APP_PASSWORD && !process.env.GMAIL_APP_PASSWORD) {
-  console.error("Typo: GAMIL_APP_PASSWORD is not recognized. Use GMAIL_APP_PASSWORD.");
-  errors++;
-}
-const appPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
-if (appPassword && appPassword.length !== 16) {
-  console.warn("GMAIL_APP_PASSWORD is not 16 characters long after spaces are removed; check the App Password value.");
+if (process.env.NEXT_PUBLIC_SITE_URL) {
+  try { const url = new URL(process.env.NEXT_PUBLIC_SITE_URL); if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) throw Error(); }
+  catch { console.error('NEXT_PUBLIC_SITE_URL must be an HTTP(S) origin'); errors++; }
 }
 if (errors) process.exitCode = 1;
-else console.log("Gmail OTP and database configuration present. Actual SMTP delivery and database connectivity not tested.");
+else console.log("Resend OTP and database configuration present. Actual email delivery and database connectivity not tested.");

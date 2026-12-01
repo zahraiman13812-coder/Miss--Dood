@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Heart, Search, RefreshCw, ArrowLeft, SlidersHorizontal, Sparkles, PackageSearch, X } from "lucide-react";
 import { budgets } from "@/components/home/BudgetLinks";
@@ -82,7 +81,6 @@ export default function ShopCatalog({params,cmsCategories}:{params:Params;cmsCat
   return <main className="mx-auto w-full max-w-[1370px] px-3 py-6 text-content sm:px-6 lg:px-8 lg:py-9">
     <nav aria-label="مسیر صفحه" className="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted"><Link href="/" className="hover:text-accent">خانه</Link><span>/</span><Link href="/shop" className="hover:text-accent">فروشگاه</Link>{category&&<><span>/</span><span className="text-accent">{category[1]}</span></>}</nav>
     <section className="relative isolate overflow-hidden rounded-[30px] border border-[#805630] bg-[#120e0d] px-6 py-10 shadow-[0_15px_50px_rgba(0,0,0,.35)] sm:px-10 lg:py-12">
-      <Image src="/images/hero/miss-dood-2.webp" alt="" fill priority sizes="(min-width:1370px) 1370px,100vw" className="-z-20 object-cover opacity-35"/>
       <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#100c0d] via-[#160d0e]/95 to-[#1d1116]/35"/>
       <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-[.25em] text-[#dbb879]"><Sparkles size={15}/> MISS DOOD COLLECTION</div>
       <h1 className="max-w-2xl text-3xl font-black leading-snug text-[#faf0dc] sm:text-4xl">{title}</h1>

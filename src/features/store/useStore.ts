@@ -13,9 +13,9 @@ const serverStatus = (): Status => "loading";
 function setStatus(next: Status) { status = next; if(typeof window !== "undefined") window.dispatchEvent(new Event(statusEvent)); }
 export function refreshCatalog(force=false): Promise<void> {
  if (inflight) return inflight;
- if (!force && status === "ready" && Date.now()-latestFetch < 30_000) return Promise.resolve();
- setStatus("loading");
- inflight = fetch("/api/catalog", {cache:"no-store"}).then(async res => {
+ if (!force && status === "ready" && Date.now()-latestFetch < 15_000) return Promise.resolve();
+ if(status!=="ready")setStatus("loading");
+ inflight = fetch("/api/catalog", {cache:"no-store",signal:AbortSignal.timeout(15000)}).then(async res => {
   if(!res.ok) throw Error("CATALOG_UNAVAILABLE");
   const data = await res.json();
   if(!Array.isArray(data.products) || !data.stock || !Array.isArray(data.shipping)) throw Error("INVALID_CATALOG");

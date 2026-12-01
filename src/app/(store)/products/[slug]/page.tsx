@@ -1,3 +1,4 @@
+import {notFound} from "next/navigation";
 import type {Metadata} from "next";
 import {db} from "@/lib/db";
 import { absoluteSiteUrl, seoDescription } from "@/lib/seo";
@@ -6,7 +7,8 @@ import { SITE_NAME } from "@/lib/seo";
 export default async function ProductPage({params}:{params:Promise<{slug:string}>}) {
   const { slug } = await params;
   // Breadcrumb markup reflects actual public page hierarchy (no invented reviews/ratings).
-  if (!/^[a-z0-9][a-z0-9-]{0,119}$/.test(slug)) return <ProductDetail slug={slug} />;
+  if (!/^[a-z0-9][a-z0-9-]{0,119}$/.test(slug)) notFound();
+  let missing=false;
   let breadcrumb: Record<string, unknown> | null = null;
   let productSchema: Record<string, unknown> | null = null;
   try {
@@ -14,6 +16,7 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
       "SELECT name,description,image,brand FROM products WHERE slug=$1 AND active=true AND deleted_at IS NULL", [slug],
     );
     const product = result.rows[0];
+    missing=!product;
     if (product) {
       const url = absoluteSiteUrl(`/products/${slug}`);
       const image = product.image?.startsWith("/") && !product.image.startsWith("//")
@@ -43,6 +46,7 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
   } catch {
     // A transient database failure must not fabricate product data.
   }
+  if(missing)notFound();
   return <>
     {productSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{
       __html: JSON.stringify(productSchema).replace(/</g, "\\u003c"),

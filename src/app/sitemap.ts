@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getCms } from "@/lib/site-cms";
 import { db } from "@/lib/db";
 import { SITE_ORIGIN } from "@/lib/seo";
 
@@ -14,6 +15,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_ORIGIN}/contact`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${SITE_ORIGIN}/help`, changeFrequency: "monthly", priority: 0.5 },
   ];
+  try {
+    const {catalog}=await getCms();
+    for(const c of catalog.categories){pages.push({url:`${SITE_ORIGIN}/categories/${encodeURIComponent(c.slug)}`,changeFrequency:"weekly"});for(const b of c.brands)pages.push({url:`${SITE_ORIGIN}/categories/${encodeURIComponent(c.slug)}/${encodeURIComponent(b.slug)}`,changeFrequency:"weekly"});}
+  } catch { /* Keep base sitemap available. */ }
   try {
     // Mirrors the live-product condition of the archive feature (migration 011).
     const result = await db().query<{ slug: string; updated_at: Date }>(

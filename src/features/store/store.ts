@@ -24,9 +24,9 @@ function legacy<T>(key:string, empty:T):T {
 }
 let migrated = false;
 export function readStore():Store {
-  if (typeof sessionStorage === "undefined") return initial;
+  if (typeof window === "undefined") return initial;
   let raw;
-  try { raw=sessionStorage.getItem(key); } catch { return initial; }
+  try { raw=sessionStorage.getItem(key); } catch { return cached; }
   if (raw === cachedRaw && (raw !== null || migrated)) return cached;
   if (raw === null) {
     cached={...initial,orders:legacy("miss-dood.preview-orders.v1",[])};

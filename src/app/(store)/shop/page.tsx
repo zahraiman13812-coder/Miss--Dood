@@ -16,7 +16,7 @@ const shopMetadata: Metadata = {
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const query = await searchParams;
   // Search and filter results aren't standalone landing pages; avoid indexing infinite variants.
-  const hasFilters = Object.keys(query).some((key) => ["q", "category", "brand", "sort", "page", "min", "max"].includes(key));
+  const hasFilters = Object.keys(query).some((key) => ["q", "category", "brand", "sort", "page", "min", "max", "minPrice", "maxPrice", "budget", "available"].includes(key));
   return hasFilters ? { ...shopMetadata, robots: { index: false, follow: true } } : shopMetadata;
 }
 

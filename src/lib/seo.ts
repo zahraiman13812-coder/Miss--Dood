@@ -1,5 +1,5 @@
 /** Public origin used for canonical URLs, XML sitemap and social previews. */
-export const SITE_ORIGIN = "https://missdoodproject.vercel.app";
+export const SITE_ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || "https://missdoodproject.vercel.app").replace(/\/+$/, "");
 export const SITE_NAME = "MISS DOOD | میس دود";
 export const DEFAULT_DESCRIPTION = "وب‌سایت رسمی میس دود؛ مشاهده اطلاعات و مشخصات محصولات، راهنمای خرید، پیگیری سفارش‌ها و راه‌های ارتباط با فروشگاه.";
 

@@ -1,16 +1,17 @@
 import "server-only";
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { db } from "./db";
 export const cookieName = "miss_dood_session";
 const days = 14;
 export type CurrentUser = { id: string; email: string; full_name: string; role: "customer" | "admin" };
 function digest(raw: string) { return createHash("sha256").update(raw).digest("hex"); }
-export function hashPassword(password: string) { const salt = randomBytes(16).toString("hex"); return salt + ":" + scryptSync(password, salt, 64).toString("hex"); }
-export function verifyPassword(password: string, saved: string) {
+function derive(password:string,salt:string,length:number):Promise<Buffer>{return new Promise((resolve,reject)=>scrypt(password,salt,length,(error,key)=>error?reject(error):resolve(key)));}
+export async function hashPassword(password: string) { const salt = randomBytes(16).toString("hex"); return salt + ":" + (await derive(password, salt, 64)).toString("hex"); }
+export async function verifyPassword(password: string, saved: string) {
   const [salt, hash] = saved.split(":");
   if (!salt || !hash || !/^[a-f0-9]{128}$/.test(hash)) return false;
-  const a = Buffer.from(hash, "hex"), b = scryptSync(password, salt, a.length);
+  const a = Buffer.from(hash, "hex"), b = await derive(password, salt, a.length);
   return timingSafeEqual(a,b);
 }
 export async function issueSession(userId: string) {

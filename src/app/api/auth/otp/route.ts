@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     // Per-email buckets limit OTP probing; the IP bucket also limits broad address spraying.
     const action = body.action;
     if (action === "send" || action === "verify") {
-      const remote = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+      const remote = request.headers.get("x-real-ip") ?? "unknown";
       const allowedForEmail = await consumeAuthAttempt(`otp:${action}:${email}`, "email");
       if (!allowedForEmail) return bad("TOO_MANY_ATTEMPTS", 429);
       const allowedForRemote = await consumeAuthAttempt(`otp:${action}`, remote);
@@ -117,7 +117,7 @@ export async function POST(request: NextRequest) {
         if (mode === "register") {
           const created = await client.query<{ id: string }>(
             "INSERT INTO users(email,password_hash,full_name) VALUES($1,$2,$3) ON CONFLICT(email) DO NOTHING RETURNING id",
-            [email, hashPassword(randomBytes(32).toString("hex")), challenge.full_name],
+            [email, await hashPassword(randomBytes(32).toString("hex")), challenge.full_name],
           );
           if (!created.rows[0]) return { error: "ACCOUNT_EXISTS" };
           id = created.rows[0].id;

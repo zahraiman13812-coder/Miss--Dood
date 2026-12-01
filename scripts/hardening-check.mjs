@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+const read=p=>readFileSync(p,'utf8');
+assert.doesNotMatch(read('src/lib/session.ts'),/scryptSync/);
+assert.match(read('src/app/api/auth/route.ts'),/await verifyPassword/);
+assert.match(read('src/app/api/auth/otp/route.ts'),/await hashPassword/);
+assert.match(read('src/lib/db.ts'),/pool.on\("error"/);
+assert.match(read('src/lib/site-cms.ts'),/unstable_cache/);
+assert.match(read('src/app/api/admin/content/route.ts'),/revalidateTag/);
+assert.match(read('src/app/api/catalog/route.ts'),/pending\?\?=/);
+assert.match(read('next.config.ts'),/frame-ancestors 'none'/);
+assert.match(read('next.config.ts'),/Strict-Transport-Security/);
+assert.match(read('src/app/(store)/products/[slug]/page.tsx'),/if\(missing\)notFound/);
+assert.ok(existsSync('src/app/(store)/categories/[slug]/[brand]/page.tsx'));
+assert.match(read('src/app/sitemap.ts'),/b\.slug/);
+assert.ok(existsSync('db/016_hardening_indexes.sql'));
+console.log('Hardening source regression checks passed');

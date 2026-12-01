@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import ts from 'typescript';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const read=p=>readFileSync(p,'utf8');
+function load(path,extra={}){const exports={};vm.runInNewContext(ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,URL,Request,...extra});return exports;}
+const {sameOrigin}=load('src/lib/http.ts',{require:()=>({}),process:{env:{NODE_ENV:'production',NEXT_PUBLIC_SITE_URL:'https://example.com'}}});
+const req=(origin,host='example.com',site='same-origin')=>new Request('https://example.com',{headers:{origin,host,'sec-fetch-site':site}});
+assert.equal(sameOrigin(req('https://example.com')),true);
+assert.equal(sameOrigin(req('http://example.com')),false);
+assert.equal(sameOrigin(req('https://evil.example','evil.example')),false);
+assert.equal(sameOrigin(req('https://example.com','example.com','cross-site')),false);
+assert.equal(sameOrigin(req('not-a-url')),false);
+const {validMediaUrl}=load('src/lib/catalog-media.ts');
+assert.equal(validMediaUrl('/api/media/12345678-1234-1234-1234-123456789abc'),true);
+assert.equal(validMediaUrl('/api/media/'+'-'.repeat(36)),false);
+assert.equal(validMediaUrl('/images/../secret'),false);
+assert.equal(validMediaUrl('//evil.example/image.png'),false);
+assert.equal(validMediaUrl('/images/catalog/photo.webp'),true);
+console.log('10 runtime assertions passed (origin and media URL validation)');
