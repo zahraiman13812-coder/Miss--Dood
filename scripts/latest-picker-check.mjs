@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import ts from 'typescript';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync('src/app/api/admin/content/products/route.ts','utf8');
+let actor=null,allowed=false,queries=0,fail=false;
+const modules={'next/server':{NextResponse:{json:(body,options)=>({body,...options,status:200})}},'@/lib/session':{currentUser:async()=>actor},'@/lib/admin-access':{adminCan:async(u,area)=>{assert.equal(area,'content');return allowed}},'@/lib/db':{db:()=>({query:async sql=>{queries++;assert.match(sql,/SELECT slug,name FROM products WHERE active=true AND deleted_at IS NULL/);if(fail)throw Error();return {rows:[{slug:'example',name:'Example'}]}}})},'@/lib/http':{bad:(error,status)=>({error,status}),errorResponse:()=>({status:503}),noStore:{'Cache-Control':'no-store'}}};
+const exports={};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:id=>modules[id]});
+assert.equal((await exports.GET()).status,403);actor={role:'user'};assert.equal((await exports.GET()).status,403);actor={role:'admin'};assert.equal((await exports.GET()).status,403);assert.equal(queries,0);allowed=true;const res=await exports.GET();assert.equal(res.status,200);assert.equal(res.body.products[0].slug,'example');assert.equal(res.headers['Cache-Control'],'no-store');fail=true;assert.equal((await exports.GET()).status,503);
+const ui=readFileSync('src/app/(store)/admin/content/page.tsx','utf8');assert.match(ui,/fetch\("\/api\/admin\/content\/products"/);assert.match(ui,/setChoiceStatus\("error"\)/);assert.match(ui,/slugs:\[\.\.\.data.latest.slugs,choice\]/);console.log('Latest picker: authorization, response, error and UI source checks passed (mock database).');

@@ -1,0 +1,21 @@
+=== product-editor-check ===
+Product editor authorization source checks passed
+exit=0
+=== static-check ===
+Syntax checked 187 TS/TSX files: 0 errors
+exit=0
+=== smoke-check ===
+Source smoke checks passed
+exit=0
+=== security-check ===
+Security source checks passed
+exit=0
+=== operations-check ===
+Operations integration source checks passed
+exit=0
+=== hardening-check ===
+Hardening source regression checks passed
+exit=0
+=== seo-audit ===
+SEO source audit passed (live crawl / Search Console still required)
+exit=0

@@ -1,0 +1,36 @@
+==== product-editor-check
+Product editor authorization source checks passed
+status:0
+==== static-check
+Syntax checked 187 TS/TSX files: 0 errors
+status:0
+==== smoke-check
+Source smoke checks passed
+status:0
+==== security-check
+Security source checks passed
+status:0
+==== operations-check
+Operations integration source checks passed
+status:0
+==== hardening-check
+Hardening source regression checks passed
+status:0
+==== final-readiness-check
+Iran cities: 1479 entries across 31 provinces
+Source readiness checks passed. Real database, browser, OTP, and SEO/Search Console checks remain manual.
+status:0
+==== seo-audit
+SEO source audit passed (live crawl / Search Console still required)
+status:0
+==== integrity-check
+Integrity source checks passed. Real Neon, email, shipping, browser, and backup/restore tests are still required.
+status:0
+==== payment-readiness-check
+Payment readiness: unpaid-by-default, no fake gateway confirmation, status visible.
+status:0
+==== audit-regression
+10 runtime assertions passed (origin and media URL validation)
+status:0
+
+Dependency install: offline ENOTCACHED (xtend); online attempt timed out. Full build/typecheck/live tests not run.
