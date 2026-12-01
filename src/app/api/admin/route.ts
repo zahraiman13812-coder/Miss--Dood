@@ -137,7 +137,7 @@ export async function PATCH(req: NextRequest) {
         !(data.priceToman === null || (Number.isSafeInteger(data.priceToman) && (data.priceToman as number) >= 0)) ||
         !Number.isSafeInteger(data.stock) || (data.stock as number) < 0 || (data.stock as number) > 1_000_000) return bad("INVALID_PRODUCT");
       const description = typeof data.description === "string" ? data.description.slice(0, 3000) : "";
-      const image = validMediaUrl(data.image) ? data.image : "/images/categories/lighters.webp";
+      const image = validMediaUrl(data.image) ? data.image : "/images/placeholder.webp";
       const actor = await currentUser();
       await transaction(async client => {
         const prev=await client.query<{stock:number;image:string}>("SELECT stock,image FROM products WHERE slug=$1 FOR UPDATE",[data.slug]);

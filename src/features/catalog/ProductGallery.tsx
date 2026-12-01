@@ -5,7 +5,7 @@ import {ChevronLeft,ChevronRight,Images} from "lucide-react";
 export default function ProductGallery({images,alt}:{images:string[];alt:string}){
  const usable=[...new Set(images.filter(x=>typeof x==="string"&&x.length>0))];
  const [index,setIndex]=useState(0);
- const current=usable[index]??usable[0]??"/images/categories/lighters.webp";
+ const current=usable[index]??usable[0]??"/images/placeholder.webp";
  useEffect(()=>{setIndex(0)},[images.join("|")]);
  return <section aria-label={`گالری ${alt}`} className="min-w-0"><div className="relative isolate aspect-square min-h-[280px] overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_center,rgba(155,103,53,.2),transparent_62%),linear-gradient(145deg,#231514,#0d0b09)] sm:min-h-[380px]">
  <ProductImageZoom key={current} src={current} alt={`${alt}؛ تصویر ${index+1}`} sizes="(min-width:1280px) 600px,(min-width:768px) 50vw,95vw" className="p-6 sm:p-12" priority={index===0}/>

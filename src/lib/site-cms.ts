@@ -26,7 +26,7 @@ export const defaultCms: SiteCms = {
     {question:"آیا پرداخت آنلاین فعال است؟",answer:"درگاه پرداخت آنلاین فعلاً فعال نیست؛ برای هماهنگی پرداخت با فروشگاه تماس بگیرید."},
   ] },
   branding: {logo:"/brand/miss-dood-logo.png"},
-  decor: {items:[{id:"classic-lighter",name:"فندک کلاسیک",image:"/images/categories/lighters.webp"},{id:"gold-hookah",name:"قلیون طلایی",image:"/images/categories/hookah.webp"},{id:"gold-collection",name:"مجموعه میس دود",image:"/images/hero/miss-dood-3.webp"}]},
+  decor: {items:[{id:"classic-lighter",name:"فندک کلاسیک",image:"/images/placeholder.webp"},{id:"gold-hookah",name:"قلیون طلایی",image:"/images/placeholder.webp"},{id:"gold-collection",name:"مجموعه میس دود",image:"/images/placeholder.webp"}]},
   latest: {title:"تازه‌های میس دود",mode:"auto",slugs:[]},
   banners: [1,2,3].map(n=>({src:`/images/hero/miss-dood-${n}.webp`,alt:`بنر ${n} میس دود`,href:"/shop",active:true})),
   catalog: {categories: categories.map(([slug,label])=>({slug,label,brands: ((categoryBrands as Record<string, readonly (readonly [string,string])[]>)[slug]??[]).map(([bs,bl])=>({slug:bs,label:bl}))}))},

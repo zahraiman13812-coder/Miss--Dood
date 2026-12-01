@@ -13,7 +13,7 @@
     "test:smoke": "node scripts/smoke-check.mjs",
     "typecheck": "tsc --noEmit",
     "test:products": "node scripts/product-editor-check.mjs",
-    "test": "npm run test:products && npm run test:static && npm run test:smoke && npm run test:security && npm run test:operations && npm run test:hardening && npm run test:audit && npm run typecheck",
+    "test": "npm run test:products && npm run test:static && npm run test:smoke && npm run test:security && npm run test:operations && npm run test:hardening && npm run test:audit && npm run test:home && npm run typecheck",
     "test:security": "node scripts/security-check.mjs",
     "config:check": "node --env-file=.env.local scripts/config-check.mjs",
     "db:backup": "node --env-file=.env.local scripts/backup-db.mjs",
@@ -22,7 +22,8 @@
     "test:operations": "node scripts/operations-check.mjs",
     "db:ops:cleanup": "node --env-file=.env.local scripts/cleanup-operations.mjs",
     "test:hardening": "node scripts/hardening-check.mjs",
-    "test:audit": "node scripts/audit-regression.mjs && node scripts/integrity-check.mjs && node scripts/seo-audit.mjs && node scripts/final-readiness-check.mjs && node scripts/payment-readiness-check.mjs"
+    "test:audit": "node scripts/audit-regression.mjs && node scripts/integrity-check.mjs && node scripts/seo-audit.mjs && node scripts/final-readiness-check.mjs && node scripts/payment-readiness-check.mjs",
+    "test:home": "node scripts/home-display-check.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

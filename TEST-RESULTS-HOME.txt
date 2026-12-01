@@ -1,0 +1,27 @@
+=== static-check
+Syntax checked 188 TS/TSX files: 0 errors
+=== smoke-check
+Source smoke checks passed
+=== security-check
+Security source checks passed
+=== operations-check
+Operations integration source checks passed
+=== hardening-check
+Hardening source regression checks passed
+=== audit-regression
+10 runtime assertions passed (origin and media URL validation)
+=== integrity-check
+Integrity source checks passed. Real Neon, email, shipping, browser, and backup/restore tests are still required.
+=== seo-audit
+SEO source audit passed (live crawl / Search Console still required)
+=== final-readiness-check
+Iran cities: 1479 entries across 31 provinces
+Source readiness checks passed. Real database, browser, OTP, and SEO/Search Console checks remain manual.
+=== payment-readiness-check
+Payment readiness: unpaid-by-default, no fake gateway confirmation, status visible.
+=== product-editor-check
+Product editor authorization source checks passed
+=== latest-picker-check
+Latest picker: authorization, response, error and UI source checks passed (mock database).
+=== home-display-check
+Home display: RTL advance, wrap, pause, hidden/reduced motion/hover/touch, no overflow, cleanup, legacy image assets and no hero checks passed.
