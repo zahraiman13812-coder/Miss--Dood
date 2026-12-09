@@ -15,7 +15,7 @@ export async function GET(req:NextRequest){
  try{
   const query=[street||address,city,province,"Iran"].filter(Boolean).join(", ");
   const url=new URL("https://nominatim.openstreetmap.org/search");url.searchParams.set("q",query);url.searchParams.set("format","json");url.searchParams.set("limit","1");url.searchParams.set("countrycodes","ir");
-  const r=await fetch(url,{headers:{"User-Agent":"MISS-DOOD-AddressPicker/1.0 (website: https://missdoodproject.vercel.app)","Accept-Language":"fa"},signal:AbortSignal.timeout(8000),cache:"no-store"});
+  const r=await fetch(url,{headers:{"User-Agent":"MISS-DOOD-AddressPicker/1.0 (website: https://missdood.ir)","Accept-Language":"fa"},signal:AbortSignal.timeout(8000),cache:"no-store"});
   if(!r.ok)return NextResponse.json({error:"GEOCODE_UNAVAILABLE"},{status:503,headers:noStore});
   const found=await r.json() as {lat:string;lon:string}[];
   if(!Array.isArray(found)||!found[0])return NextResponse.json({error:"NOT_FOUND"},{status:404,headers:noStore});

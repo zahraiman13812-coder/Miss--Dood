@@ -23,7 +23,10 @@
     "db:ops:cleanup": "node --env-file=.env.local scripts/cleanup-operations.mjs",
     "test:hardening": "node scripts/hardening-check.mjs",
     "test:audit": "node scripts/audit-regression.mjs && node scripts/integrity-check.mjs && node scripts/seo-audit.mjs && node scripts/final-readiness-check.mjs && node scripts/payment-readiness-check.mjs",
-    "test:home": "node scripts/home-display-check.mjs"
+    "test:home": "node scripts/home-display-check.mjs",
+    "test:seo": "node scripts/seo-audit.mjs",
+    "test:seo:live": "node scripts/seo-live-check.mjs https://missdood.ir",
+    "test:domain": "node scripts/check-production-domain.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

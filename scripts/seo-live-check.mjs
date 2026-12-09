@@ -1,7 +1,7 @@
 /** Read-only live SEO audit; never makes changes or needs credentials.
- * Usage: node scripts/seo-live-check.mjs https://missdoodproject.vercel.app [product-path]
+ * Usage: node scripts/seo-live-check.mjs https://missdood.ir [product-path]
  */
-const originArg = process.argv[2] || "https://missdoodproject.vercel.app";
+const originArg = process.argv[2] || "https://missdood.ir";
 let origin;
 try {
   const url = new URL(originArg);

@@ -52,7 +52,7 @@ export default function Header() {
   const close = () => { setOpen(null); drawer.current?.close(); };
   const navLinks = [...pages, ["/orders", "پیگیری سفارش"]].map(([href, label]) => <Link key={href} href={href} data-id={href} onClick={close} aria-current={path === href ? "page" : undefined}
     className="relative px-1 py-3 transition-colors hover:text-accent aria-[current=page]:text-accent">{label}</Link>);
-  return <header ref={header} className="sticky top-0 z-50 shrink-0 border-b border-line bg-header/95 text-sm backdrop-blur-xl shadow-[0_1px_0_rgba(139,45,56,.65)]">
+  return <header ref={header} className="sticky bottom-50 top-0 z-50 shrink-0 border-b border-line bg-header/95 text-sm backdrop-blur-xl shadow-[0_1px_0_rgba(139,45,56,.65)]">
     <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:px-8 xl:flex xl:justify-between xl:gap-4">
       <button className={action + " justify-self-start xl:hidden"} aria-label="باز کردن منو" onClick={() => { if (!drawer.current?.open) drawer.current?.showModal(); }}><Menu/></button>
       <Link href="/" onClick={close} aria-label="میس دود، صفحه اصلی"><Image unoptimized src={siteLogo} alt="MISS DOOD" width={112} height={112} priority className="size-16 object-contain sm:size-20 xl:size-28"/></Link>

@@ -11,7 +11,7 @@ const robots = read("src/app/robots.ts");
 const sitemap = read("src/app/sitemap.ts");
 const product = read("src/app/(store)/products/[slug]/page.tsx");
 const layout = read("src/app/layout.tsx");
-check(seo.includes("https://missdoodproject.vercel.app"), "Origin must match canonical production domain");
+check(seo.includes("https://missdood.ir"), "Origin must match canonical production domain");
 check(robots.includes("/sitemap.xml"), "robots must reference sitemap");
 check(!robots.includes('"/cart"') && !robots.includes('"/login"'), "HTML pages with noindex must not be blocked from crawling");
 check(sitemap.includes("active = true AND deleted_at IS NULL"), "Sitemap must exclude archived/inactive items");

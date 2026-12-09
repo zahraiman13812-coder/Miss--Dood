@@ -75,11 +75,10 @@ export default function Footer() {
           href="https://www.zahraimani.ir/"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="وب‌سایت زهرا ایمانی، طراح و توسعه‌دهنده وب (باز شدن در پنجره جدید)"
+          aria-label="وب‌سایت برنامه‌نویس وب (باز شدن در پنجره جدید)"
           className="group inline-flex items-center gap-2 rounded-full border border-[#b78b45]/55 bg-[#2a2116]/60 px-4 py-2 text-sm font-bold text-[#f8d996] shadow-[0_0_20px_rgba(183,139,69,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#f5cb80] hover:bg-[#3a2b1a] hover:text-white hover:shadow-[0_0_24px_rgba(183,139,69,0.25)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f5cb80]"
         >
-          <span>زهرا ایمانی</span>
-          <span className="text-xs font-normal text-[#d8c5a7]">| برنامه‌نویس وب</span>
+          <span>برنامه‌نویس وب</span>
           <ExternalLink aria-hidden="true" size={15} className="transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
         </a>
       </div>

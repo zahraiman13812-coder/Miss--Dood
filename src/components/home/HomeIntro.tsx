@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Headphones, PackageSearch, Search, ShieldCheck, Truck } from "lucide-react";
 
 export default function HomeIntro() {
-  return <section className="mx-auto w-full max-w-7xl min-w-0 px-3 pb-9 sm:px-6 sm:pb-12 xl:px-8" aria-labelledby="welcome-title">
+  return <section className="mx-auto w-full max-w-7xl min-w-0 px-3 pt-6 pb-9 sm:px-6 sm:pt-8 sm:pb-12 lg:pt-10 xl:px-8" aria-labelledby="welcome-title">
     <div className="relative overflow-hidden rounded-[26px] border border-[#735931] bg-[linear-gradient(120deg,#19130d_0%,#0c0b09_68%,#1d0e0e_100%)] p-5 sm:p-8 lg:p-10">
       <BorderTrail size={100}/>
       <div aria-hidden="true" className="pointer-events-none absolute -left-12 -top-20 size-64 rounded-full bg-[#8f242c]/10 blur-3xl"/>
