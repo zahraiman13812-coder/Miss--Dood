@@ -14,18 +14,21 @@ import { productDetails } from "@/data/productDetails";
 import { categories } from "@/data/navigation";
 import ProductCard from "@/features/catalog/ProductCard";
 import ProductQuantity from "@/features/cart/ProductQuantity";
+import type { CatalogItem } from "@/features/store/store";
 import { FavoriteButton } from "@/features/catalog/Favorites";
 
 const families = [["lighters","fuel","gas"],["hookah","tobacco","charcoal"],["pods","e-liquid","nic-salt"]];
-export default function ProductDetail({slug}:{slug:string}){
+export default function ProductDetail({slug,initialProduct,initialStock,initialBrandName,initialCategoryName}:{slug:string;initialProduct:CatalogItem;initialStock:number;initialBrandName?:string;initialCategoryName?:string}){
  const {products,stock,catalogStatus}=useStore();
  const [tab,setTab]=useState<"details"|"specs">("details");
- const product=products.find(p=>p.slug===slug);
+ // Initial HTML must contain the actual product, not a client-side loading placeholder.
+ const product=catalogStatus==="ready" ? products.find(p=>p.slug===slug) : initialProduct;
  if(!product && catalogStatus==="loading") return <main className="mx-auto max-w-6xl p-8" role="status"><div className="animate-pulse rounded-[28px] border border-[#705638] bg-[#17110e] p-10 text-center text-[#e6c47b] motion-reduce:animate-none">در حال دریافت اطلاعات محصول…</div></main>;
  if(!product && catalogStatus==="error")return <main className="mx-auto max-w-3xl space-y-5 p-8"><h1 className="text-xl font-black">ارتباط با کاتالوگ برقرار نشد</h1><button type="button" className="rounded-xl bg-[#d9b570] px-5 py-3 font-bold text-[#1a120d]" onClick={()=>void refreshCatalog(true)}><RefreshCw size={16} className="inline"/> تلاش مجدد</button></main>;
  if(!product)notFound();
- const categoryName=categories.find(([key])=>key===product.category)?.[1];
- const brand=brands.find(b=>b.slug===product.brand);
+ const categoryName=initialCategoryName ?? categories.find(([key])=>key===product.category)?.[1];
+ const knownBrand=brands.find(b=>b.slug===product.brand);
+ const brandName=knownBrand?.name ?? (product.brand===initialProduct.brand ? initialBrandName : undefined);
  const detail=productDetails[slug];
  const paragraphs=product.edited ? [] : detail?.paragraphs ?? [];
  const specs=product.specs || [];
@@ -34,7 +37,7 @@ export default function ProductDetail({slug}:{slug:string}){
    const score=(p:typeof product)=>(p.category===product.category?4:0)+(p.brand===product.brand&&Boolean(p.brand)?2:0)+(family.includes(p.category)?1:0);
    return score(b)-score(a);
  }).slice(0,4);
- const availability=stock[slug]??0;
+ const availability=catalogStatus==="ready" ? (stock[slug]??0) : initialStock;
  return <main className="mx-auto w-full max-w-[1320px] px-3 py-6 sm:px-6 lg:px-8 lg:py-10">
    <nav aria-label="مسیر صفحه" className="mb-6 flex flex-wrap items-center gap-2 text-sm text-[#c6b99e]"><Link href="/" className="hover:text-[#e6c47b]">خانه</Link><ChevronLeft size={15}/><Link href="/shop" className="hover:text-[#e6c47b]">فروشگاه</Link>{categoryName&&<><ChevronLeft size={15}/><Link href={`/shop?category=${product.category}`} className="hover:text-[#e6c47b]">{categoryName}</Link></>}<ChevronLeft size={15}/><span className="font-bold text-[#e6c47b]">{product.name}</span></nav>
    <article className="grid min-w-0 overflow-hidden rounded-[30px] border border-[#745338] bg-gradient-to-br from-[#1b1412] to-[#0e0d0c] shadow-[0_20px_55px_rgba(0,0,0,.36)] md:grid-cols-2">
@@ -42,7 +45,7 @@ export default function ProductDetail({slug}:{slug:string}){
      <div className="flex min-w-0 flex-col gap-5 border-t border-[#503a29] p-5 sm:p-8 md:border-r md:border-t-0 lg:p-10">
        <div className="flex items-center gap-2 text-xs font-bold tracking-[.18em] text-[#d7b26a]"><Sparkles size={16}/> MISS DOOD PRODUCT</div>
        <div className="flex items-start justify-between gap-4"><h1 className="text-2xl font-black leading-snug text-[#fff0d7] sm:text-3xl lg:text-4xl">{product.name}</h1><FavoriteButton slug={slug} name={product.name}/></div>
-       {brand&&<Link href={`/shop?category=${product.category}&brand=${brand.slug}`} className="flex w-fit items-center gap-2 rounded-full border border-[#795c36] bg-[#322016] px-4 py-2 text-sm font-bold text-[#ecc98a] hover:bg-[#4d2524]">برند {brand.name}<ArrowLeft size={15}/></Link>}
+       {brandName&&<Link href={`/shop?category=${product.category}&brand=${product.brand}`} className="flex w-fit items-center gap-2 rounded-full border border-[#795c36] bg-[#322016] px-4 py-2 text-sm font-bold text-[#ecc98a] hover:bg-[#4d2524]">برند {brandName}<ArrowLeft size={15}/></Link>}
        <p className="text-sm leading-8 text-[#d1c1a7]">{product.description || "برای مشاهده مشخصات و ثبت سفارش از بخش زیر استفاده کنید."}</p>
        <div className="rounded-2xl border border-[#754e37] bg-gradient-to-l from-[#331a1c]/75 to-[#1c1511] p-5">
          <p className="text-xs font-bold text-[#c6af8b]">قیمت محصول</p><p className="mt-2 text-2xl font-black tabular-nums text-[#f1cb82] sm:text-3xl">{productPrice(product.priceToman)}</p>

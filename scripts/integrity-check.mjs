@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 
 const read = (p) => readFileSync(p, "utf8");
-const catalog = read("src/app/api/catalog/route.ts");
-assert.match(catalog, /FROM products[\s\S]*?WHERE products\.active=true AND products\.deleted_at IS NULL/, "Archived products must not appear in public catalog");
+const catalog = read("src/lib/public-catalog.ts");
+assert.match(catalog, /products\.active=true AND products\.deleted_at IS NULL/, "Archived products must not appear in public catalog");
 const notify = read("src/app/api/admin/notifications/route.ts");
 assert.match(notify, /active=true AND deleted_at IS NULL AND stock<=5/, "Archived products must not trigger low stock alerts");
 const checkout = read("src/app/(store)/checkout/page.tsx");

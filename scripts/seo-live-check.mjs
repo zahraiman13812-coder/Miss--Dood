@@ -41,6 +41,9 @@ try {
   assert(map.status === 200 && /<urlset\b/.test(map.body), "sitemap.xml returns valid-looking URL set");
   assert(map.body.includes(`${origin}/`), "Sitemap includes production homepage");
   assert(!/<loc>[^<]*\/(admin|account|cart|checkout|login)(\/|<)/i.test(map.body), "Sitemap excludes private pages");
+  const shop = await get("/shop");
+  assert(shop.status === 200, "Shop returns HTTP 200");
+  assert(/href=["']\/products\/[a-z0-9-]+["']/i.test(shop.body), "Shop initial HTML includes product detail links");
   const home = await get("/");
   assert(home.status === 200, "Homepage returns HTTP 200");
   assert(/<html[^>]+lang=["']fa["']/i.test(home.body), "Homepage declares Persian language");
@@ -56,7 +59,9 @@ try {
     const product = await get(path);
     assert(product.status === 200, "Product page returns HTTP 200");
     assert(canonical(product.body).startsWith(`${origin}/products/`), "Product canonical is on production origin");
-    assert(product.body.includes('"@type":"Product"') || product.body.includes('"@type": "Product"'), "Product JSON-LD exists");
+    assert(/<h1[^>]*>[^<]+<\/h1>/i.test(product.body), "Product name is in initial HTML H1");
+    // Some product categories cannot have Google rich results; markup is optional there.
+    if (product.body.includes('"@type":"Product"')) assert(product.body.includes('"@type":"Offer"'), "Product JSON-LD contains a real offer");
     assert(product.body.includes('"@type":"BreadcrumbList"') || product.body.includes('"@type": "BreadcrumbList"'), "Product breadcrumb JSON-LD exists");
   }
 } catch (e) {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ShopCatalog from "@/features/catalog/ShopCatalog";
 import {getCms} from "@/lib/site-cms";
+import { getPublicCatalog } from "@/lib/public-catalog";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 // The CMS is loaded from Neon per request, not while generating static pages.
@@ -21,6 +22,6 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 }
 
 export default async function ShopPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
-  const {catalog}=await getCms();
-  return <ShopCatalog params={await searchParams} cmsCategories={catalog.categories}/>;
+  const [{catalog}, {products, stock}] = await Promise.all([getCms(), getPublicCatalog()]);
+  return <ShopCatalog params={await searchParams} cmsCategories={catalog.categories} initialProducts={products} initialStock={stock}/>;
 }

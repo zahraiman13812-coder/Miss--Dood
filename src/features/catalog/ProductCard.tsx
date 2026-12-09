@@ -10,10 +10,10 @@ import { categories } from "@/data/navigation";
 import { brands } from "@/data/brands";
 
 type CardProduct = Product & {brand?: string;rating?:number|null;reviewCount?:number};
-export default function ProductCard({product,saveable=false}:{product:CardProduct;saveable?:boolean}) {
+export default function ProductCard({product,saveable=false,brandLabel}:{product:CardProduct;saveable?:boolean;brandLabel?:string}) {
  const {stock,catalogStatus}=useStore();
  const category=categories.find(([slug])=>slug===product.category)?.[1] || "محصول";
- const brand=brands.find(b=>b.slug===product.brand)?.name;
+ const brand=brandLabel ?? brands.find(b=>b.slug===product.brand)?.name;
  const available=catalogStatus==="ready"?(stock[product.slug]??0):null;
  return <article className="md-card-lux group relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] text-[#f4e8d2] hover:-translate-y-1 focus-within:border-[#e6c47b]">
    <div className="relative aspect-[1.18/1] min-h-48 shrink-0 overflow-hidden bg-[radial-gradient(circle_at_center,rgba(163,87,53,.19),transparent_63%),linear-gradient(155deg,#281c16,#100e0c)]">
