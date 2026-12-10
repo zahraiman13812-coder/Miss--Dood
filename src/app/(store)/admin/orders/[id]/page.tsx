@@ -4,6 +4,8 @@ import { currentUser } from "@/lib/session";
 import { adminCan } from "@/lib/admin-access";
 import { db } from "@/lib/db";
 import PrintButton from "@/features/account/PrintButton";
+import AdminA5Invoice from "@/features/orders/AdminA5Invoice";
+import printStyles from "./invoice-print.module.css";
 
 export const runtime = "nodejs";
 
@@ -45,10 +47,11 @@ export default async function AdminOrderInvoice({params}:{params:Promise<{id:str
   ]);
   const images = await db().query<{slug:string;image:string|null}>(`SELECT p.slug, COALESCE((SELECT src FROM product_images WHERE product_slug=p.slug ORDER BY sort_order,id LIMIT 1),p.image) AS image FROM products p WHERE p.slug=ANY($1::text[])`,[items.rows.map(i=>i.product_slug)]);
   const imageBySlug = new Map(images.rows.map(i=>[i.slug,i.image]));
-  return <main dir="rtl" className="mx-auto max-w-5xl space-y-5 px-3 py-6 text-[#f2e4cb] sm:px-6 print:max-w-none print:space-y-3 print:bg-white print:p-0 print:text-black">
+  return <main dir="rtl" className={`${printStyles.main} mx-auto max-w-5xl px-3 py-6 text-[#f2e4cb] sm:px-6`}>
+    <div className={`${printStyles.screen} space-y-5`}>
     <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
       <Link href="/admin/orders" className="text-sm font-bold text-[#e6bb77] hover:underline">بازگشت به سفارش‌ها</Link>
-      <PrintButton/>
+      <PrintButton label="چاپ فاکتور A5"/>
     </div>
     <header className={`${panel} flex flex-wrap items-start justify-between gap-5 print:rounded-none print:border-0 print:border-b print:p-0 print:pb-4`}>
       <div><p className="text-sm font-black tracking-[.14em] text-[#e9bf7b] print:text-black">MISS DOOD</p>
@@ -99,5 +102,7 @@ export default async function AdminOrderInvoice({params}:{params:Promise<{id:str
       </li>)}</ol>}
     </section>
     <p className="text-xs leading-7 text-[#bfae93] print:text-gray-600">اقلام، تعداد و قیمت‌ها بر اساس اطلاعات ثبت‌شده هنگام سفارش هستند؛ تغییرات بعدی محصول روی این صورتحساب اثر ندارند. جزئیاتی که هنگام خرید ذخیره نشده‌اند قابل بازیابی تاریخی نیستند.</p>
+    </div>
+    <AdminA5Invoice order={order} items={items.rows}/>
   </main>;
 }

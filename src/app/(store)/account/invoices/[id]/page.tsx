@@ -73,7 +73,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         <div className="flex justify-between border-t border-[#967741]/50 pt-3 text-lg font-black print:border-gray-300"><span>مبلغ کل</span><span>{price(order.total)}</span></div>
       </div>
       {order.note && <p className="mt-6 border-t border-[#967741]/30 pt-4 text-sm">یادداشت سفارش: {order.note}</p>}
-      <p className="mt-8 text-xs leading-7 text-[#b9a987] print:text-gray-600">پرداخت فقط با تأیید معتبر سرویس درگاه قابل ثبت است. تا زمان اتصال درگاه، این صورتحساب رسید پرداخت محسوب نمی‌شود.</p>
+      <p className="mt-8 text-xs leading-7 text-[#b9a987] print:text-gray-600">وضعیت پرداخت مطابق اطلاعات ثبت‌شده سفارش نمایش داده می‌شود. این صورتحساب به‌تنهایی رسید پرداخت نیست.</p>
     </article>
   </main>;
 }

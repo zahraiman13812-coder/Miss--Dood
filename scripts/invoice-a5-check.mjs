@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const get = path => readFileSync(path, 'utf8');
+const css = get('src/app/(store)/admin/orders/[id]/invoice-print.module.css');
+const page = get('src/app/(store)/admin/orders/[id]/page.tsx');
+const invoice = get('src/features/orders/AdminA5Invoice.tsx');
+const checkout = get('src/app/(store)/checkout/page.tsx');
+assert.match(css, /@page\s*\{\s*size:\s*A5 portrait;\s*margin:\s*6mm;/);
+assert.match(css, /\.screen\s*\{\s*display:\s*none\s*!important;/);
+assert.match(css, /\.invoice\s*\{\s*display:\s*block\s*!important;/);
+assert.match(page, /<AdminA5Invoice order=\{order\} items=\{items\.rows\}/);
+assert.match(page, /<PrintButton label="چاپ فاکتور A5"/);
+for(const key of ['recipient_name', 'recipient_phone', 'shipping_address', 'shipping_method', 'payment_status', 'shipping_fee', 'total', 'items.map']) assert.ok(invoice.includes(key),`Print missing ${key}`);
+assert.match(checkout, />پرداخت<\/button>/);
+assert.doesNotMatch(checkout, /آزمایش سفارش|ثبت سفارش پرداخت‌نشده|onClick=\{submit\}/);
+console.log('A5 invoice source assertions passed. Confirm paper size/one page in real print preview.');

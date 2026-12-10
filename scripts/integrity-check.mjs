@@ -9,7 +9,7 @@ assert.match(notify, /active=true AND deleted_at IS NULL AND stock<=5/, "Archive
 const checkout = read("src/app/(store)/checkout/page.tsx");
 assert.match(checkout, /street:found\.address/, "A saved address must be immediately usable");
 assert.match(checkout, /const shippingAddressText =/, "Avoid duplicating a saved full address");
-assert.match(checkout, /shippingProvince:method==="pickup"\?"تهران":recipient\.province/, "Order preview should use the same pickup province as real checkout");
+assert.match(readFileSync("src/app/api/orders/route.ts", "utf8"), /method==="pickup"\?"تهران":province/, "Order submission should preserve Tehran province for pickup");
 const db = read("scripts/check-db.mjs");
 for (const migration of ["011_product_archive", "012_cart_shipping", "013_delivery_options", "014_admin_permissions_backfill"]) {
   assert.ok(db.includes(migration), `Missing DB readiness check: ${migration}`);

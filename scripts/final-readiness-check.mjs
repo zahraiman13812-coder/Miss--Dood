@@ -11,7 +11,7 @@ for (const path of required) assert.ok(existsSync(path), `Required file missing:
 const read = (path) => readFileSync(path, "utf8");
 assert.match(read("src/lib/admin-access.ts"), /: null;/, "Unknown admin scopes must fail closed");
 assert.match(read("src/app/api/orders/route.ts"), /deleted_at IS NULL/, "Archived products must not be ordered");
-assert.match(read("src/app/api/orders/preview/route.ts"), /deleted_at IS NULL/, "Preview must reject archived products");
+assert.ok(!existsSync("src/app/api/orders/preview/route.ts"), "Demo order preview should not be exposed");
 assert.match(read("src/app/api/products/[slug]/reviews/route.ts"), /state='pending'/, "Reviews must start pending");
 assert.match(read("src/app/api/products/[slug]/reviews/route.ts"), /consumeAuthAttempt/, "Review submits must be throttled");
 const cityFile = "public/data/iran-cities.json";

@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { MapPin, PackageCheck, Store, Truck, Zap } from "lucide-react";
+import { MapPin, Store, Truck, Zap } from "lucide-react";
 import PurchaseSteps from "@/features/cart/PurchaseSteps";
 import { useStore } from "@/features/store/useStore";
 import { updateStore } from "@/features/store/store";
-import { useCart, changeQuantity } from "@/features/cart/useCart";
+import { useCart } from "@/features/cart/useCart";
 import { summarizeCart } from "@/features/cart/cartSummary";
 import { productPrice } from "@/data/mock/latestProducts";
 import LocationPicker, {type Coordinates} from "@/features/account/LocationPicker";
@@ -41,13 +41,8 @@ export default function CheckoutPage() {
   const [dynamicRates,setDynamicRates]=useState<DynamicRate[]>([]);
   const [loadingRates,setLoadingRates]=useState(false);
   const [ratesLoaded,setRatesLoaded]=useState(false);
-  const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
   const [review,setReview] = useState(false);
-  const [receipt,setReceipt] = useState("");
-  const [demoResult,setDemoResult]=useState<string>("");
-  const requestId = useRef<string|null>(null);
-  const lock=useRef(false);
   useEffect(()=> {
     let active=true;
     Promise.allSettled([fetch("/api/account/addresses",{cache:"no-store"}),fetch("/api/delivery",{cache:"no-store"})]).then(async results => {
@@ -75,9 +70,6 @@ export default function CheckoutPage() {
   const postalRule = findShippingRule(shipping,selectedCity,nationalPost);
   const shippingFee = ratesAvailable ? chosenRate?.fee ?? null : method === "pickup" ? 0 : method === "express" && settings?.express?.active ? settings.express.fee : method === "post" ? postalRule?.fee : null;
   const canCheckout = catalogStatus==="ready" && !!count && !stockIssue && total!==null && !loadingRates && (ratesAvailable ? !!chosenRate : !city || !recipient.province ? method==="pickup" : ratesLoaded) && shippingFee!==undefined && shippingFee!==null && Number.isSafeInteger(total+shippingFee);
-  const signature = JSON.stringify({cart,recipient,coords,selectedCity,method,shippingFee});
-  const previousSignature = useRef(signature);
-  useEffect(()=>{if(previousSignature.current!==signature){previousSignature.current=signature;requestId.current=null;}},[signature]);
   function applySavedAddress(id:string){
     const found=savedAddresses.find(a=>a.id===id); if(!found)return;
     setRecipient({name:found.recipient_name,phone:found.phone,province:found.province||"",building:found.building||"",unit:found.unit||"",address:found.address,street:found.address,postalCode:found.postal_code||""});
@@ -99,27 +91,11 @@ export default function CheckoutPage() {
     return "";
   }
   function proceed(event:FormEvent<HTMLFormElement>){event.preventDefault();const problem=validate();setError(problem);if(!problem)setReview(true);}
-  async function submit(){
-    if(lock.current)return;
-    const problem=validate();if(problem){setError(problem);return;}
-    lock.current=true;setBusy(true);setError("");
-    try {
-      requestId.current ??= crypto.randomUUID();
-      const response=await fetch("/api/orders",{method:"POST",headers:{"Content-Type":"application/json","Idempotency-Key":requestId.current},body:JSON.stringify({recipientName:recipient.name,recipientPhone:recipient.phone,shippingAddress:method==="pickup"?"":shippingAddressText,shippingCity:selectedCity,shippingProvince:method==="pickup"?"تهران":recipient.province,building:method==="pickup"?"":recipient.building,unit:method==="pickup"?"":recipient.unit,postalCode:method==="pickup"?"":postalCode,latitude:coords?.lat??null,longitude:coords?.lng??null,shippingMethod:method,items:lines.map(l=>({slug:l.product.slug,quantity:l.quantity}))})});
-      const data=await response.json();
-      if(!response.ok){const messages:Record<string,string>={AUTH_REQUIRED:"برای سفارش وارد حساب شوید.",EXPRESS_UNAVAILABLE:"ارسال اکسپرس فعلاً فعال نیست.",INVALID_SHIPPING_CITY:"برای شهر انتخاب‌شده تعرفه وجود ندارد.",INVALID_POSTAL_CODE:"کد پستی معتبر نیست.",INSUFFICIENT_STOCK:"موجودی کالا کافی نیست.",PRODUCT_UNAVAILABLE:"یک محصول دیگر موجود نیست."};throw Error(messages[data.error]||"ثبت سفارش ناموفق بود.");}
-      if(typeof data.orderId!=="string" || data.paymentStatus!=="unpaid")throw Error("پاسخ ثبت سفارش معتبر نیست.");
-      setReceipt(data.orderId);
-      for(const [slug,qty] of Object.entries(cart))changeQuantity(slug,-qty);
-      void fetch("/api/cart-snapshot",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:{}})}).catch(()=>{});
-    }catch(e){setError(e instanceof Error?e.message:"خطا در اتصال به سرور");}finally{lock.current=false;setBusy(false);}
+  // Payment must begin only through a future server-side gateway integration.
+  // Do not create an unpaid order or claim money was collected when clicked.
+  function startPayment(){
+    setError("پرداخت آنلاین هنوز فعال نشده است؛ سفارشی ثبت نشده و مبلغی دریافت نشده است.");
   }
-  async function previewOrder(){
-    const problem=validate();if(problem){setError(problem);return;}
-    setBusy(true);setError("");setDemoResult("");
-    try{const response=await fetch("/api/orders/preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipientName:recipient.name,recipientPhone:recipient.phone,shippingAddress:method==="pickup"?"":shippingAddressText,shippingProvince:method==="pickup"?"تهران":recipient.province,building:method==="pickup"?"":recipient.building,postalCode:method==="pickup"?"":postalCode,latitude:coords?.lat??null,longitude:coords?.lng??null,shippingCity:selectedCity,shippingMethod:method,items:lines.map(l=>({slug:l.product.slug,quantity:l.quantity}))})});const result=await response.json();if(!response.ok)throw Error(result.error??"امکان تست این سفارش نیست");setDemoResult(`تست موفق: مجموع ${Number(result.total).toLocaleString("fa-IR")} تومان. هیچ سفارشی ثبت نشد، پولی دریافت نشد و موجودی تغییر نکرد.`)}catch(e){setError(e instanceof Error?e.message:"تست ناموفق بود")}finally{setBusy(false)}
-  }
-  if(receipt)return <main className="mx-auto w-full max-w-2xl space-y-4 p-6"><PurchaseSteps current={3}/><div className={panel}><PackageCheck size={38} className="text-[#ecc87d]"/><h1 className="mt-3 text-2xl font-black text-[#f0d08d]">سفارش ثبت شد</h1><p className="mt-3 break-all">شناسه سفارش: <bdi>{receipt}</bdi></p><p className="mt-3 text-sm text-[#cdbb96]">این سفارش در سیستم ثبت شده ولی پرداخت‌نشده است. برای پرداخت آنلاین باید درگاه واقعی فعال شود؛ هیچ وجهی از حساب شما برداشت نشده است.</p><Link className="mt-4 inline-block text-[#e8c477]" href="/orders">پیگیری سفارش</Link></div></main>;
   return <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 text-[#f5ead4]"><PurchaseSteps current={review?2:1}/><h1 className="text-2xl font-black">{review?"مرور نهایی سفارش":"مشخصات گیرنده و روش تحویل"}</h1>
     {catalogStatus !== "ready"?<div className={panel}>در حال بارگذاری اطلاعات کالا یا خطا در اتصال به کاتالوگ…</div>:
     !count||stockIssue||total===null?<div className={panel}>سبد خرید را بررسی کنید. <Link href="/cart" className="text-[#e7c47c]">بازگشت</Link></div>:
@@ -128,7 +104,7 @@ export default function CheckoutPage() {
       {lines.map(l=><div key={l.product.slug} className="flex justify-between gap-4 border-b border-[#56462d] pb-2 text-sm"><span>{l.product.name} × {l.quantity}</span><span>{productPrice(l.amount)}</span></div>)}
       <p>جمع کالاها: {productPrice(total)}</p><p>هزینه ارسال: {productPrice(shippingFee??0)}</p><p className="text-lg font-bold text-[#e8c477]">مبلغ کل: {productPrice(total+(shippingFee??0))}</p>
       {error&&<p role="alert" className="text-red-300">{error}</p>}
-      <button type="button" onClick={()=>void previewOrder()} disabled={busy} className="min-h-12 w-full rounded-xl border border-[#e8ce8d] p-3 text-[#e8ce8d]">آزمایش سفارش بدون پرداخت و بدون ثبت واقعی</button><p role="status" className="text-sm text-[#e8ce8d]">{demoResult}</p><div className="rounded-xl border border-amber-600/60 bg-amber-950/30 p-3 text-sm leading-7" role="note">درگاه پرداخت هنوز متصل نیست. با ثبت سفارش، موجودی محصول رزرو/کسر و سفارش در پنل مدیریت ذخیره می‌شود، اما پرداخت تأیید نمی‌شود. پیش از ارسال کالا باید پرداخت را خارج از این سامانه احراز کنید.</div><button type="button" onClick={submit} disabled={busy} className={`${gold} w-full`}>{busy?"در حال ثبت":"ثبت سفارش پرداخت‌نشده"}</button>
+      <button type="button" onClick={startPayment} className={`${gold} w-full`}>پرداخت</button>
       <button type="button" onClick={()=>setReview(false)} className="w-full rounded-xl border border-[#795f36] p-3 text-[#e7c47c]">بازگشت و ویرایش</button>
     </section>:
     <form className={`${panel} space-y-5`} onSubmit={proceed}>
@@ -157,7 +133,7 @@ export default function CheckoutPage() {
       </section>
       <section className="space-y-2 border-t border-[#604b2b] pt-4"><h2 className="text-lg font-bold text-[#e8c477]">۳. هزینه سفارش</h2><p>جمع کالاها: {productPrice(total)}</p><p>هزینه تحویل: {shippingFee==null?"هنوز قابل محاسبه نیست":productPrice(shippingFee)}</p>{shippingFee!=null&&<strong className="block text-lg text-[#eac781]">مجموع: {productPrice(total+shippingFee)}</strong>}</section>
       {error&&<p role="alert" className="rounded-xl border border-[#9f373c] bg-[#451d23] p-3 text-sm text-red-200">{error}</p>}
-      <button className={`${gold} w-full`} disabled={!canCheckout}>مرور و ثبت سفارش</button>
+      <button className={`${gold} w-full`} disabled={!canCheckout}>ادامه به پرداخت</button>
     </form>}
   </main>;
 }

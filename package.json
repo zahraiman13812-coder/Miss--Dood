@@ -22,8 +22,9 @@
     "test:operations": "node scripts/operations-check.mjs",
     "db:ops:cleanup": "node --env-file=.env.local scripts/cleanup-operations.mjs",
     "test:hardening": "node scripts/hardening-check.mjs",
-    "test:audit": "node scripts/audit-regression.mjs && node scripts/integrity-check.mjs && node scripts/seo-audit.mjs && node scripts/seo-structured-data-check.mjs && node scripts/seo-sitemap-check.mjs && node scripts/seo-catalog-check.mjs && node scripts/final-readiness-check.mjs && node scripts/payment-readiness-check.mjs",
+    "test:audit": "node scripts/audit-regression.mjs && node scripts/integrity-check.mjs && node scripts/seo-audit.mjs && node scripts/seo-structured-data-check.mjs && node scripts/seo-sitemap-check.mjs && node scripts/seo-catalog-check.mjs && node scripts/final-readiness-check.mjs && node scripts/payment-readiness-check.mjs && node scripts/invoice-a5-check.mjs",
     "test:home": "node scripts/home-display-check.mjs",
+    "test:invoice": "node scripts/invoice-a5-check.mjs",
     "test:seo": "node scripts/seo-audit.mjs && node scripts/seo-structured-data-check.mjs && node scripts/seo-sitemap-check.mjs && node scripts/seo-catalog-check.mjs",
     "test:seo:live": "node scripts/seo-live-check.mjs https://missdood.ir",
     "test:domain": "node scripts/check-production-domain.mjs"

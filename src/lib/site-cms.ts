@@ -23,7 +23,6 @@ export const defaultCms: SiteCms = {
     {question:"چطور سفارش ثبت کنم؟",answer:"کالا را به سبد خرید اضافه کنید و مشخصات گیرنده را وارد کنید. برای ثبت نهایی باید وارد حساب شوید."},
     {question:"هزینه ارسال چگونه محاسبه می‌شود؟",answer:"تعرفه مقصد در سبد خرید و پیش از ثبت سفارش نمایش داده می‌شود."},
     {question:"چگونه سفارش را پیگیری کنم؟",answer:"از صفحه پیگیری سفارش یا حساب کاربری استفاده کنید."},
-    {question:"آیا پرداخت آنلاین فعال است؟",answer:"درگاه پرداخت آنلاین فعلاً فعال نیست؛ برای هماهنگی پرداخت با فروشگاه تماس بگیرید."},
   ] },
   branding: {logo:"/brand/miss-dood-logo.png"},
   decor: {items:[{id:"classic-lighter",name:"فندک کلاسیک",image:"/images/placeholder.webp"},{id:"gold-hookah",name:"قلیون طلایی",image:"/images/placeholder.webp"},{id:"gold-collection",name:"مجموعه میس دود",image:"/images/placeholder.webp"}]},

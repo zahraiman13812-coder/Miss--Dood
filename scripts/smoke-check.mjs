@@ -4,7 +4,7 @@ const get = p => readFileSync(p, "utf8");
 const catalog = get("src/features/store/store.ts");
 assert.match(catalog, /products:\[\], stock:\{\}, shipping:\[\]/, "No fabricated catalog when database unavailable");
 const checkout = get("src/app/(store)/checkout/page.tsx");
-assert.match(checkout, /requestId\.current=null/, "Editing checkout must reset idempotency key");
+assert.doesNotMatch(checkout, /requestId\.current|previewOrder|\/api\/orders/, "Checkout must not create unpaid orders before a real gateway is connected");
 assert.match(checkout, /catalogStatus !== "ready"/, "Checkout must wait for real inventory");
 const orders = get("src/app/api/orders/route.ts");
 assert.match(orders, /FOR UPDATE/, "Product inventory must be locked in transactions");
